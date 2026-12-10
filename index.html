@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="환율">
+<title>환율</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --text:#111; --sub:#6b6b70; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#131722; --text:#f5f5f7; --sub:#9b9ba1; } }
+  * { box-sizing: border-box; }
+  html { background:var(--bg); -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body { margin:0; color:var(--text); font-family:-apple-system, sans-serif; touch-action:manipulation;
+         height:100vh; height:100dvh; display:flex; flex-direction:column;
+         padding: env(safe-area-inset-top) env(safe-area-inset-right)
+                  env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  header { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 8px; padding:8px 12px; }
+  h1 { font-size:18px; margin:0; white-space:nowrap; }
+  p { margin:0; font-size:12px; color:var(--sub); }
+  /* 남는 화면을 위젯이 모두 사용. 가로 모드처럼 낮은 화면에서는 스크롤 */
+  #widget { flex:1 0 440px; position:relative; }
+  #widget .tradingview-widget-container { position:absolute; inset:0; display:flex; flex-direction:column; }
+  #widget .tradingview-widget-container__widget { flex:1; min-height:0; }
+  .tradingview-widget-copyright { font-size:11px; text-align:center; padding:4px; }
+  .tradingview-widget-copyright a { color:var(--sub); }
+</style>
+</head>
+<body>
+<header>
+  <h1>실시간 환율</h1>
+  <p>누르면 그래프 표시 · 엔화는 1엔 기준</p>
+</header>
+
+<div id="widget">
+  <div class="tradingview-widget-container">
+    <div class="tradingview-widget-container__widget"></div>
+    <div class="tradingview-widget-copyright">
+      <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">Market data by TradingView</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// [통화코드, 표시 이름] → 원화 환율. 여기에 줄을 추가하면 목록에 늘어납니다.
+const MAIN = [
+  ["USD", "원/달러"], ["JPY", "원/엔 (1엔)"], ["EUR", "원/유로"],
+  ["CNY", "원/위안"], ["AUD", "원/호주달러"]
+];
+const OTHERS = [
+  ["GBP", "영국 파운드"], ["CHF", "스위스 프랑"], ["CAD", "캐나다 달러"],
+  ["NZD", "뉴질랜드 달러"], ["HKD", "홍콩 달러"], ["TWD", "대만 달러"],
+  ["SGD", "싱가포르 달러"], ["THB", "태국 바트"], ["VND", "베트남 동 (1동)"],
+  ["PHP", "필리핀 페소"], ["IDR", "인도네시아 루피아 (1루피아)"],
+  ["MYR", "말레이시아 링깃"], ["INR", "인도 루피"], ["AED", "UAE 디르함"]
+];
+
+const toSymbols = list => list.map(([code, name]) => ({ s: `FX_IDC:${code}KRW`, d: name }));
+const dark = window.matchMedia("(prefers-color-scheme: dark)");
+
+const script = document.createElement("script");
+script.src = "https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js";
+script.async = true;
+script.textContent = JSON.stringify({
+  tabs: [
+    { title: "주요 환율", symbols: toSymbols(MAIN) },
+    { title: "다른 나라", symbols: toSymbols(OTHERS) }
+  ],
+  width: "100%",
+  height: "100%",
+  showChart: true,
+  isTransparent: true,
+  dateRange: "1M",
+  showSymbolLogo: true,
+  showFloatingTooltip: true,
+  locale: "kr",
+  colorTheme: dark.matches ? "dark" : "light"
+});
+script.onerror = () => {
+  document.getElementById("widget").textContent =
+    "시세를 불러오지 못했어요. 인터넷 연결이나 콘텐츠 차단기를 확인해 주세요.";
+};
+document.querySelector(".tradingview-widget-container").appendChild(script);
+
+// 화면 밝기 모드가 바뀌면 다시 그림
+dark.addEventListener("change", () => location.reload());
+</script>
+</body>
+</html>
