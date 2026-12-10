@@ -16,13 +16,17 @@
          padding: env(safe-area-inset-top) env(safe-area-inset-right)
                   env(safe-area-inset-bottom) env(safe-area-inset-left); }
   header { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 8px; padding:8px 12px; }
-  h1 { font-size:18px; margin:0; white-space:nowrap; }
-  p { margin:0; font-size:12px; color:var(--sub); }
+  h1 { font-size:24px; margin:0; white-space:nowrap; }
+  p { margin:0; font-size:15px; color:var(--sub); }
   /* 남는 화면을 위젯이 모두 사용. 가로 모드처럼 낮은 화면에서는 스크롤 */
-  #widget { flex:1 0 440px; position:relative; }
+  #widget { flex:1 0 520px; position:relative; }
   #widget .tradingview-widget-container { position:absolute; inset:0; display:flex; flex-direction:column; }
-  #widget .tradingview-widget-container__widget { flex:1; min-height:0; }
-  .tradingview-widget-copyright { font-size:11px; text-align:center; padding:4px; }
+  #widget .tradingview-widget-container__widget { flex:1; min-height:0; position:relative; overflow:hidden; }
+  /* 위젯 안의 글씨는 직접 바꿀 수 없어서, 작게 그린 뒤 확대. 더 키우려면 --zoom 값을 올리세요 */
+  #widget { --zoom:1.25; }
+  #widget iframe { position:absolute; top:0; left:0; transform-origin:0 0; transform:scale(var(--zoom));
+                   width:calc(100% / var(--zoom)) !important; height:calc(100% / var(--zoom)) !important; }
+  .tradingview-widget-copyright { font-size:14px; text-align:center; padding:4px; }
   .tradingview-widget-copyright a { color:var(--sub); }
 </style>
 </head>
@@ -56,6 +60,9 @@ const OTHERS = [
 ];
 
 const toSymbols = list => list.map(([code, name]) => ({ s: `FX_IDC:${code}KRW`, d: name }));
+// 원본 지수(TVC:DXY)는 무료 위젯에서 막혀 있어 CFD 시세를 사용
+const mainSymbols = toSymbols(MAIN);
+mainSymbols.splice(1, 0, { s: "CAPITALCOM:DXY", d: "달러 인덱스" });
 const dark = window.matchMedia("(prefers-color-scheme: dark)");
 
 const script = document.createElement("script");
@@ -63,7 +70,7 @@ script.src = "https://s3.tradingview.com/external-embedding/embed-widget-market-
 script.async = true;
 script.textContent = JSON.stringify({
   tabs: [
-    { title: "주요 환율", symbols: toSymbols(MAIN) },
+    { title: "주요 환율", symbols: mainSymbols },
     { title: "다른 나라", symbols: toSymbols(OTHERS) }
   ],
   width: "100%",
