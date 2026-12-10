@@ -23,7 +23,7 @@
   #widget .tradingview-widget-container { position:absolute; inset:0; display:flex; flex-direction:column; }
   #widget .tradingview-widget-container__widget { flex:1; min-height:0; position:relative; overflow:hidden; }
   /* 위젯 안의 글씨는 직접 바꿀 수 없어서, 작게 그린 뒤 확대. 더 키우려면 --zoom 값을 올리세요 */
-  #widget { --zoom:1.25; }
+  #widget { --zoom:1.4; }
   #widget iframe { position:absolute; top:0; left:0; transform-origin:0 0; transform:scale(var(--zoom));
                    width:calc(100% / var(--zoom)) !important; height:calc(100% / var(--zoom)) !important; }
   .tradingview-widget-copyright { font-size:14px; text-align:center; padding:4px; }
@@ -78,7 +78,7 @@ script.textContent = JSON.stringify({
   showChart: true,
   isTransparent: true,
   dateRange: "1M",
-  showSymbolLogo: true,
+  showSymbolLogo: false,
   showFloatingTooltip: true,
   locale: "kr",
   colorTheme: dark.matches ? "dark" : "light"
